@@ -92,6 +92,7 @@ Use them to jump-start a project without configuring the toolchain from scratch.
 
 ## Documentation
 
+- **Roadmap:** [ROADMAP.md](./ROADMAP.md). Versioned plan through v0.11.0, plus 0.12.x, 0.13.x, and later items, each linked to an issue.
 - **Documentation site:** [docs/index.html](./docs/index.html) (promo) and [docs/documentation.html](./docs/documentation.html) (full reference with searchable template catalog).
 - **API markdown:** generated from circuit comments (not committed). To build:
 
@@ -160,32 +161,30 @@ Full table: [documentation — constraint benchmarks](./docs/documentation.html#
 
 ## Implemented (roadmap coverage)
 
-- **Arithmetic**: Sum(n), InnerProduct(n), DivRem(n) (safe div/rem, all operands range-checked), ExpByBits(n), FixedPointAdd/Mul/Compare, AssertNotEqual().
-- **Set membership**: Merkle allowlist (`AllowlistMembership`), sparse Merkle inclusion/exclusion, incremental and update proofs; accumulator-based (`AccumulatorMembership(n)` — witness^member = accumulator, uses PoEVerify).
-- **Payments**: Balance proof (`BalanceProof(n)` — balance ≥ amount, newBalance = balance − amount).
-- **Padding**: PadBits, PadBits10Star (1||0*), PadPKCS7 (block bytes).
-- **Symmetric encryption**: Poseidon-based (`PoseidonEncrypt()` — ciphertext = plaintext + Poseidon(key); decryption off-chain).
-- **Identity & credentials**: Semaphore-style commitment (`IdentityCommitment()`, `SemaphoreMembership(levels)` — prove (identity, secret) in allowlist; use with Nullifier). Age/threshold: `AgeThresholdProof(n)`.
-- **Voting**: Commit-reveal with nullifier, allowlist variant (`VoteCommitAllowlist`), tally (`Tally`).
-- **MACI**: Command pack/unpack/hash, shared-key binding, message encrypt/decrypt, `MACIVoteCommit`, `MACIVoteDecryptVerify` (MACI v1 layout; EdDSA/ECDH off-circuit).
-- **String & data**: UTF-8 validation (`Utf8Validation(n)`), fixed string match (`FixedStringMatch(n)`), bytes-in-range (`BytesAllInRange(n, lo, hi)`, `ByteInRange(lo, hi)`).
+Shipped through v0.11.0. The versioned history is in [ROADMAP.md](./ROADMAP.md).
 
-## Roadmap (potential additions)
+- **Arithmetic**: `Sum`, `InnerProduct`, `DivRem`, `ExpByBits`, `FixedPointAdd` / `FixedPointMul` / `FixedPointCompare` ([#10](https://github.com/jose-compu/opencircom/issues/10)), `AssertNotEqual`, `PoEVerify`.
+- **Set membership**: Merkle allowlist, sparse inclusion/exclusion, incremental and update proofs, `AccumulatorMembership`.
+- **Payments**: `BalanceProof` (balance >= amount, newBalance = balance - amount).
+- **Padding**: `PadBits`, `PadBits10Star`, `PadPKCS7`.
+- **Symmetric encryption**: `PoseidonEncrypt`.
+- **Identity**: `IdentityCommitment`, `SemaphoreMembership`, `Nullifier`, `AgeThresholdProof`.
+- **Voting and MACI**: commit/reveal, allowlist and tally, MACI v1 command and message helpers (EdDSA/ECDH remain off-circuit).
+- **String and data**: `Utf8Validation`, `FixedStringMatch`, `BytesAllInRange`.
+- **Utils**: `SortedCheck`, `IsPermutation`, Safe* gates and muxes ([#15](https://github.com/jose-compu/opencircom/issues/15), [#38](https://github.com/jose-compu/opencircom/issues/38)).
+- **Trust / tooling**: constraint-count benchmarks ([#13](https://github.com/jose-compu/opencircom/issues/13)), Poseidon vs circomlib tests ([#19](https://github.com/jose-compu/opencircom/issues/19)), CLI ([#14](https://github.com/jose-compu/opencircom/issues/14)).
 
-Planned or community-requested; not yet implemented:
+## Roadmap
 
-- **Hashing**: Pedersen (Baby Jubjub) and Keccak-256 are deferred (high constraint cost / implementation effort); Poseidon, MiMC, and SHA-256 remain the supported primitives.
-- **Signatures**: EdDSA verify (Baby JubJub) and ECDSA verify (secp256k1) are deferred (high constraint cost / implementation effort).
-- **Encryption**: ElGamal and ECDH shared secret deferred (curve cost). Symmetric (Poseidon-based) implemented as `PoseidonEncrypt()`.
-- **Identity & credentials**: Semaphore-style commitment implemented (`IdentityCommitment`, `SemaphoreMembership`). Age/threshold implemented (`AgeThresholdProof`). Selective disclosure buildable from RangeProof + Merkle + commitments.
-- **Trust / tooling (v0.10.1+)**: Constraint-count benchmarks per template — implemented in 0.10.1 (`#13` closed). Poseidon vs circomlib compatibility checks — implemented in 0.10.2 (`#19` closed); `circomlib` 2.0.5 is a dev-only test reference.
-- **Set membership**: Accumulator-based membership implemented (`AccumulatorMembership(n)`, uses PoEVerify). Merkle/sparse already done.
-- **Fixed-point arithmetic**: `FixedPointAdd`, `FixedPointMul`, `FixedPointCompare` — implemented in 0.11.0 (`#10` closed).
-- **Payments**: Confidential transfer and mixer (deposit/withdraw) deferred to application repos; build with Merkle, Nullifier, BalanceProof from this lib.
-- **String & data**: UTF-8 validation and simple fixed/range patterns implemented; full regex and JSON field extraction deferred.
-- **Utilities**: Permutation/sort verification implemented (`SortedCheck`, `IsPermutation`). Other padding or encoding schemes (e.g. ISO padding, length-prefix, base64 in-circuit) deferred; PadBits, PadBits10Star, PadPKCS7 remain. Safe wrappers for AND/OR/XOR/NOT/NAND/NOR, mux/MultiMux, and Bits2Num implemented (`#38` closed in 0.10.0).
+See [ROADMAP.md](./ROADMAP.md) for the full list. Summary:
 
-Contributions welcome; open an issue to propose or prioritize.
+**0.12.x.** Fixed-point division ([#54](https://github.com/jose-compu/opencircom/issues/54)), signed fixed-point ([#55](https://github.com/jose-compu/opencircom/issues/55)), rescale between scales ([#56](https://github.com/jose-compu/opencircom/issues/56)), a fixed-point usage example ([#61](https://github.com/jose-compu/opencircom/issues/61)), the remaining Actions test badge ([#17](https://github.com/jose-compu/opencircom/issues/17)), and docs issues [#33](https://github.com/jose-compu/opencircom/issues/33), [#34](https://github.com/jose-compu/opencircom/issues/34), and [#35](https://github.com/jose-compu/opencircom/issues/35).
+
+**0.13.x.** `FixedPointSqrt` ([#57](https://github.com/jose-compu/opencircom/issues/57)), Baby JubJub point arithmetic ([#58](https://github.com/jose-compu/opencircom/issues/58)), the Poseidon2 permutation ([#59](https://github.com/jose-compu/opencircom/issues/59); distinct from Hades `Poseidon(2)`), length-prefix and Base64 helpers ([#60](https://github.com/jose-compu/opencircom/issues/60)), limited JSON field extraction ([#18](https://github.com/jose-compu/opencircom/issues/18)), and a selective-disclosure composite ([#12](https://github.com/jose-compu/opencircom/issues/12)).
+
+**Later, including 1.0.** Formal audit ([#16](https://github.com/jose-compu/opencircom/issues/16)). EdDSA ([#4](https://github.com/jose-compu/opencircom/issues/4)), ECDSA ([#6](https://github.com/jose-compu/opencircom/issues/6)), Keccak-256 ([#5](https://github.com/jose-compu/opencircom/issues/5)), Pedersen ([#7](https://github.com/jose-compu/opencircom/issues/7)), and ElGamal ([#20](https://github.com/jose-compu/opencircom/issues/20)) stay deferred on constraint cost until the Baby JubJub layer exists. Ethereum MPT ([#8](https://github.com/jose-compu/opencircom/issues/8)) and RLP ([#21](https://github.com/jose-compu/opencircom/issues/21)), a mixer template ([#3](https://github.com/jose-compu/opencircom/issues/3)), and the audit CLI ([#2](https://github.com/jose-compu/opencircom/issues/2)) are also later.
+
+Contributions welcome. Comment on an existing issue or open a new one for work that is not listed.
 
 ## Security
 

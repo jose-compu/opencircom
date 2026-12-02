@@ -24,6 +24,7 @@
         <a href="#cli">CLI</a>
         <a href="#ecosystem">Ecosystem</a>
         <a href="#start">Quick start</a>
+        <a href="#roadmap">Roadmap</a>
         <a href="documentation.html">Documentation</a>
         <a href="https://github.com/jose-compu/opencircom" target="_blank" rel="noopener">GitHub</a>
         <a class="btn btn-primary" href="https://www.npmjs.com/package/opencircom" target="_blank" rel="noopener">npm install</a>
@@ -267,7 +268,38 @@
       </div>
     </section>
 
-    <section id="documentation" class="alt">
+    <section id="roadmap" class="alt">
+      <div class="container">
+        <span class="section-label">Roadmap</span>
+        <h2>What is next after v0.11.0</h2>
+        <p class="section-intro">
+          The full plan, including shipped work and issue links, is in
+          <a href="https://github.com/jose-compu/opencircom/blob/main/ROADMAP.md">ROADMAP.md</a>.
+          A 1.0 release is gated on a formal audit, not on every deferred curve primitive.
+        </p>
+        <div class="circuit-grid">
+          <article class="circuit-card">
+            <h3>0.12.x</h3>
+            <p>Fixed-point division, signed fixed-point, and rescale between decimal scales, plus a usage example, the remaining Actions test badge, and small docs issues.</p>
+          </article>
+          <article class="circuit-card">
+            <h3>0.13.x</h3>
+            <p>Fixed-point sqrt, Baby JubJub point arithmetic, the Poseidon2 permutation (distinct from Hades Poseidon(2)), length-prefix and Base64 helpers, limited JSON extraction, and a selective-disclosure composite.</p>
+          </article>
+          <article class="circuit-card">
+            <h3>Later, including 1.0</h3>
+            <p>Formal audit. EdDSA, ECDSA, Keccak-256, Pedersen, and ElGamal stay deferred on constraint cost. Ethereum MPT and RLP, a mixer template, and the audit CLI are also later.</p>
+          </article>
+        </div>
+        <div class="links-row">
+          <a class="btn btn-primary" href="https://github.com/jose-compu/opencircom/blob/main/ROADMAP.md">Open ROADMAP.md</a>
+          <a class="btn btn-ghost" href="https://github.com/jose-compu/opencircom/issues">GitHub issues</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="documentation">
+
       <div class="container">
         <span class="section-label">Documentation</span>
         <h2>Full reference — v0.11.0</h2>
@@ -335,6 +367,7 @@ template MyCircuit(levels) {
           <a class="btn btn-primary" href="https://github.com/jose-compu/opencircom" target="_blank" rel="noopener">View on GitHub</a>
           <a class="btn btn-ghost" href="https://www.npmjs.com/package/opencircom" target="_blank" rel="noopener">npm</a>
           <a class="btn btn-ghost" href="documentation.html">Documentation</a>
+          <a class="btn btn-ghost" href="#roadmap">Roadmap</a>
           <a class="btn btn-ghost" href="https://github.com/jose-compu/opencircom/blob/main/SECURITY.md" target="_blank" rel="noopener">Security</a>
         </div>
       </div>
@@ -354,6 +387,7 @@ template MyCircuit(levels) {
       <div class="footer-links">
         <a href="https://github.com/jose-compu/opencircom">GitHub</a>
         <a href="https://www.npmjs.com/package/opencircom">npm</a>
+        <a href="#roadmap">Roadmap</a>
         <a href="documentation.html">Documentation</a>
         <a href="https://github.com/jose-compu/opencircom/blob/main/LICENSE">MIT License</a>
       </div>
