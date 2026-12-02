@@ -186,6 +186,8 @@ See [ROADMAP.md](./ROADMAP.md) for the full list. Summary:
 
 Contributions welcome. Comment on an existing issue or open a new one for work that is not listed.
 
+See [CONTRIBUTING.md](CONTRIBUTING.md) for setup, the circuit/test workflow, and the PR checklist.
+
 ## Security
 
 - **Range checks**: Use `StrictNum2Bits(n)` or `RangeProof(n)` for untrusted inputs; `LessThan(n)` assumes inputs &lt; 2^n.
