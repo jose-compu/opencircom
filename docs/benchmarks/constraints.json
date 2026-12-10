@@ -1,7 +1,7 @@
 {
-  "packageVersion": "0.11.0",
+  "packageVersion": "0.12.0",
   "circomVersion": "2.2.3",
-  "generatedAt": "2026-11-27T18:12:41.423Z",
+  "generatedAt": "2026-12-10T14:42:45.190Z",
   "source": "test/circuits/*.circom",
   "circuits": [
     {
@@ -141,11 +141,11 @@
       "path": "test/circuits/fixed_point_test.circom",
       "skipped": false,
       "skipReason": null,
-      "nonLinearConstraints": 1157,
-      "linearConstraints": 1157,
+      "nonLinearConstraints": 2339,
+      "linearConstraints": 2339,
       "publicInputs": 0,
-      "privateInputs": 15,
-      "publicOutputs": 3
+      "privateInputs": 27,
+      "publicOutputs": 6
     },
     {
       "file": "fixed_string_match_test.circom",

@@ -31,11 +31,12 @@ Raw `AND`, `OR`, `XOR`, `NOT`, `NAND`, `NOR`, `Mux1`, `Mux2`, `MultiMux1`, `Mult
 
 ## Per-component notes
 
-### Fixed-point arithmetic (`FixedPointAdd`, `FixedPointMul`, `FixedPointCompare`)
+### Fixed-point arithmetic (`FixedPointAdd`, `FixedPointMul`, `FixedPointCompare`, `FixedPointDiv`)
 
 - Operands must share the same `scale`; values are n-bit base units (integer × 10^scale off-circuit).
 - Require `n <= 126` and `10^scale < 2^n` so products and `LessThan` stay sound after `StrictNum2Bits(n)`.
 - `FixedPointMul` uses **floor** division by `10^scale` (not half-up); prover supplies correct `q` and `r` or constraints fail.
+- `FixedPointDiv` uses **floor** division by the divisor `b` (same scale); checks `a * 10^scale = b * q + r` with `0 <= r < b`, so `b != 0`; prover supplies correct `q` and `r` or constraints fail.
 - `FixedPointAdd` rejects sum overflow via `StrictNum2Bits` on the result.
 
 ### Comparators (`LessThan`, `GreaterThan`, `AgeThresholdProof`, etc.)

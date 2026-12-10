@@ -1,14 +1,13 @@
 # OpenCircom roadmap
 
-Status as of v0.11.0. Items link to GitHub issues. This file is the source of truth for planned work; the README keeps a short summary that should stay in sync.
+Status as of v0.12.0. Items link to GitHub issues. This file is the source of truth for planned work; the README keeps a short summary that should stay in sync.
 
 Releases are versioned (minor or patch). A 1.0 release is gated on a formal third-party audit, not on implementing every deferred curve or Ethereum primitive.
 
 ## Next: 0.12.x
 
-Fixed-point follow-up and documentation that can ship as one or more minor/patch releases.
+Remaining fixed-point follow-up and documentation that can ship as patch releases on the 0.12 line.
 
-- [ ] `FixedPointDiv(n, scale)`: same-scale division with floor rounding, divisor nonzero, remainder bound ([#54](https://github.com/jose-compu/opencircom/issues/54))
 - [ ] Signed fixed-point add, multiply, and compare, with a canonical zero and a documented rounding mode ([#55](https://github.com/jose-compu/opencircom/issues/55))
 - [ ] `FixedPointRescale(n, scaleIn, scaleOut)`: convert between decimal scales with overflow and remainder checks ([#56](https://github.com/jose-compu/opencircom/issues/56))
 - [ ] Fixed-point usage example and a `fixed_point_test.circom` row in the README constraint sample table ([#61](https://github.com/jose-compu/opencircom/issues/61))
@@ -52,7 +51,11 @@ High constraint cost or application-layer work. These stay open but are not sche
 - [ ] Formal third-party audit ([#16](https://github.com/jose-compu/opencircom/issues/16))
 - [ ] Bug bounty program ([#1](https://github.com/jose-compu/opencircom/issues/1); still marked work in progress in the issue)
 
-## Shipped through v0.11.0
+## Shipped through v0.12.0
+
+### v0.12.0
+
+- `FixedPointDiv(n, scale)`: same-scale division with floor rounding, nonzero divisor, remainder strictly less than the divisor ([#54](https://github.com/jose-compu/opencircom/issues/54))
 
 ### v0.11.0
 
@@ -96,7 +99,7 @@ The following were sometimes listed as future work and are already implemented. 
 - Sparse Merkle inclusion and exclusion (`SparseMerkleInclusion`, `SparseMerkleExclusion`)
 - Semaphore-style identity (`IdentityCommitment`, `SemaphoreMembership`, `Nullifier`)
 - Sort and permutation checks (`SortedCheck`, `IsPermutation`)
-- Same-scale unsigned fixed-point add, multiply, and compare (v0.11.0)
+- Same-scale unsigned fixed-point add, multiply, compare, and division (v0.11.0 add/mul/compare; v0.12.0 `FixedPointDiv`)
 - Constraint-count benchmarks (v0.10.1)
 - Poseidon vs circomlib compatibility tests (v0.10.2)
 - Width-2 Hades Poseidon (`Poseidon(2)`); this is not Poseidon2 ([#59](https://github.com/jose-compu/opencircom/issues/59))

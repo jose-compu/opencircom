@@ -234,3 +234,45 @@ template FixedPointCompare(n, scale) {
     cmp.in[1] <== b;
     lt <== cmp.out;
 }
+
+/**
+ * @title FixedPointDiv
+ * @notice Same-scale fixed-point division with floor rounding by the divisor.
+ * @dev Prover supplies quotient q and remainder r; circuit checks a * 10^scale = b * q + r and 0 <= r < b (so b != 0; rounding is floor). Requires n <= 126 and 10^scale < 2^n.
+ * @param n Bit width for a, b, q, and r.
+ * @param scale Decimal places shared with other fixed-point templates; multiplier is 10^scale.
+ * @custom:input a Dividend (base units).
+ * @custom:input b Divisor (base units, nonzero).
+ * @custom:input q Quotient (floor of (a * 10^scale) / b in base units).
+ * @custom:input r Remainder in [0, b).
+ * @custom:output quotient Same as q.
+ * @custom:output remainder Same as r.
+ * @custom:complexity 4×StrictNum2Bits(n) + LessThan(n): O(n).
+ * @custom:security All operands range-checked; remainder bounded below b rejects b = 0. Use only when 10^scale < 2^n.
+ */
+template FixedPointDiv(n, scale) {
+    assert(n <= 126);
+    var p10 = pow10(scale);
+    assert(p10 < (1 << n));
+    signal input a;
+    signal input b;
+    signal input q;
+    signal input r;
+    signal output quotient;
+    signal output remainder;
+    quotient <== q;
+    remainder <== r;
+    component strictA = StrictNum2Bits(n);
+    strictA.in <== a;
+    component strictB = StrictNum2Bits(n);
+    strictB.in <== b;
+    component strictQ = StrictNum2Bits(n);
+    strictQ.in <== q;
+    component strictR = StrictNum2Bits(n);
+    strictR.in <== r;
+    a * p10 === b * q + r;
+    component lt = LessThan(n);
+    lt.in[0] <== r;
+    lt.in[1] <== b;
+    lt.out === 1;
+}

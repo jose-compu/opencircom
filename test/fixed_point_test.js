@@ -23,6 +23,18 @@ const idle = {
   bal: 0,
   next: 0,
   amt: 0,
+  div0A: 0,
+  div0B: 1,
+  div0Qin: 0,
+  div0Rin: 0,
+  div6A: 0,
+  div6B: 1,
+  div6Qin: 0,
+  div6Rin: 0,
+  div64A: 0n,
+  div64B: 1n,
+  div64Qin: 0n,
+  div64Rin: 0n,
 };
 
 describe("FixedPoint (opencircom)", function () {
@@ -131,6 +143,105 @@ describe("FixedPoint (opencircom)", function () {
     try {
       await circuit.calculateWitness(
         { ...idle, bal: 10000000, next: 3000000, amt: 3500000 },
+        true
+      );
+      assert.fail("expected constraint failure");
+    } catch (e) {
+      assert.match(String(e), /Error|Assert|constraint/i);
+    }
+  });
+
+  it("div scale 6: floor 1000000 / 3000000 => q=333333, r=1000000", async () => {
+    const w = await circuit.calculateWitness(
+      { ...idle, div6A: 1000000, div6B: 3000000, div6Qin: 333333, div6Rin: 1000000 },
+      true
+    );
+    await circuit.checkConstraints(w);
+    assert.equal(w[5].toString(), "333333");
+  });
+
+  it("div scale 0: 7 = 3*2+1", async () => {
+    const w = await circuit.calculateWitness(
+      { ...idle, div0A: 7, div0B: 3, div0Qin: 2, div0Rin: 1 },
+      true
+    );
+    await circuit.checkConstraints(w);
+    assert.equal(w[4].toString(), "2");
+  });
+
+  it("div scale 18 n=64: 2e18 / 4e18 => q=5e17, r=0", async () => {
+    const w = await circuit.calculateWitness(
+      {
+        ...idle,
+        div64A: 2n * 10n ** 18n,
+        div64B: 4n * 10n ** 18n,
+        div64Qin: 5n * 10n ** 17n,
+        div64Rin: 0n,
+      },
+      true
+    );
+    await circuit.checkConstraints(w);
+    assert.equal(w[6].toString(), (5n * 10n ** 17n).toString());
+  });
+
+  it("rejects div by zero", async () => {
+    try {
+      await circuit.calculateWitness(
+        {
+          ...idle,
+          div6A: 1000000,
+          div6B: 0,
+          div6Qin: 0,
+          div6Rin: 1000000 * 10 ** 6,
+        },
+        true
+      );
+      assert.fail("expected constraint failure");
+    } catch (e) {
+      assert.match(String(e), /Error|Assert|constraint/i);
+    }
+  });
+
+  it("rejects div remainder r >= b", async () => {
+    try {
+      await circuit.calculateWitness(
+        { ...idle, div6A: 1000000, div6B: 3000000, div6Qin: 333333, div6Rin: 3000000 },
+        true
+      );
+      assert.fail("expected constraint failure");
+    } catch (e) {
+      assert.match(String(e), /Error|Assert|constraint/i);
+    }
+  });
+
+  it("rejects div wrong q/r", async () => {
+    try {
+      await circuit.calculateWitness(
+        { ...idle, div6A: 1000000, div6B: 3000000, div6Qin: 333334, div6Rin: 0 },
+        true
+      );
+      assert.fail("expected constraint failure");
+    } catch (e) {
+      assert.match(String(e), /Error|Assert|constraint/i);
+    }
+  });
+
+  it("rejects div quotient outside n bits", async () => {
+    try {
+      await circuit.calculateWitness(
+        { ...idle, div6A: 1000000, div6B: 1, div6Qin: 5000000000, div6Rin: 0 },
+        true
+      );
+      assert.fail("expected constraint failure");
+    } catch (e) {
+      assert.match(String(e), /Error|Assert|constraint/i);
+    }
+  });
+
+  it("rejects div dividend outside n bits", async () => {
+    try {
+      await circuit.calculateWitness(
+        { ...idle, div6A: 2n ** 32n, div6B: 1, div6Qin: 0, div6Rin: 0 },
         true
       );
       assert.fail("expected constraint failure");
