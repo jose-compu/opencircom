@@ -1,6 +1,6 @@
 # OpenCircom roadmap
 
-Status as of v0.12.0. Items link to GitHub issues. This file is the source of truth for planned work; the README keeps a short summary that should stay in sync.
+Status as of v0.12.1. Items link to GitHub issues. This file is the source of truth for planned work; the README keeps a short summary that should stay in sync.
 
 Releases are versioned (minor or patch). A 1.0 release is gated on a formal third-party audit, not on implementing every deferred curve or Ethereum primitive.
 

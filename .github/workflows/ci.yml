@@ -5,33 +5,87 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  merge_group:
   workflow_dispatch:
+  schedule:
+    - cron: "0 8 * * *"
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
 
 jobs:
+  changes:
+    name: changes
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      code: ${{ steps.code.outputs.code }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          fetch-depth: 0
+
+      - name: Paths filter
+        id: filter
+        if: github.event_name == 'pull_request'
+        uses: dorny/paths-filter@15192bc058cc28a13dbf6cde61f19e18988b7af6 # v3
+        with:
+          filters: |
+            code:
+              - '**'
+              - '!docs/**'
+              - '!**/*.md'
+              - '!assets/banners/**'
+              - '!ROADMAP.md'
+              - '!CHANGELOG'
+
+      - name: Set code output
+        id: code
+        run: |
+          set -euo pipefail
+          if [ "${{ github.event_name }}" != "pull_request" ]; then
+            echo "code=true" >> "$GITHUB_OUTPUT"
+          elif [ "${{ steps.filter.outputs.code }}" = "true" ]; then
+            echo "code=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "code=false" >> "$GITHUB_OUTPUT"
+          fi
+
   test:
     name: test
+    needs: changes
+    if: needs.changes.outputs.code == 'true' && github.event_name != 'schedule'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
       NODE_OPTIONS: --max-old-space-size=4096
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          fetch-depth: 0
 
       - name: Setup Node.js
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version: 20
           cache: npm
 
+      - name: Cache Circom binary
+        id: circom-cache
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: /usr/local/bin/circom
+          key: circom-linux-amd64-2.2.3
+
       - name: Install Circom
+        if: steps.circom-cache.outputs.cache-hit != 'true'
         run: |
           set -euxo pipefail
           curl -fsSL -o /tmp/circom \
@@ -43,11 +97,130 @@ jobs:
       - name: Install npm dependencies
         run: npm ci
 
-      - name: Compile test circuits, setup ZK, run mocha
+      - name: Cache compiled test artifacts
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: build
+          key: test-build-${{ hashFiles('circuits/**', 'test/circuits/**', 'scripts/**', 'package-lock.json') }}
+
+      - name: Fetch PR base
+        if: github.event_name == 'pull_request'
+        run: git fetch origin "${{ github.base_ref }}"
+
+      - name: Run tests
+        env:
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+          SHA: ${{ github.sha }}
+          BASE_REF: ${{ github.base_ref }}
+          MG_BASE: ${{ github.event.merge_group.base_sha }}
+          MG_HEAD: ${{ github.event.merge_group.head_sha }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT" = "workflow_dispatch" ]; then
+            npm test
+          elif [ "$EVENT" = "pull_request" ]; then
+            node scripts/run_affected_tests.js --base "origin/${BASE_REF}"
+          elif [ "$EVENT" = "merge_group" ]; then
+            node scripts/run_affected_tests.js --range "$MG_BASE" "$MG_HEAD"
+          elif [ "$EVENT" = "push" ]; then
+            node scripts/run_affected_tests.js --range "$BEFORE" "$SHA"
+          else
+            echo "Unexpected event: $EVENT"
+            exit 1
+          fi
+
+  test-daily:
+    name: test-daily
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      actions: read
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Skip if main unchanged since last successful daily run
+        id: skip
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          CURRENT="$(git rev-parse HEAD)"
+          RUNS="$(gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/ci.yml/runs?branch=main&event=schedule&status=success&per_page=1" --jq '.workflow_runs[0].head_sha // empty')"
+          if [ -n "$RUNS" ] && [ "$RUNS" = "$CURRENT" ]; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            echo "main still at ${CURRENT}; last successful daily run matches."
+            exit 0
+          fi
+          if [ -n "$RUNS" ]; then
+            NEW_COUNT="$(git rev-list --count "${RUNS}..HEAD" || echo 0)"
+            if [ "${NEW_COUNT}" = "0" ]; then
+              echo "skip=true" >> "$GITHUB_OUTPUT"
+              echo "No commits on main since last successful daily run (${RUNS})."
+              exit 0
+            fi
+          fi
+          echo "skip=false" >> "$GITHUB_OUTPUT"
+          echo "Running full suite on main (${CURRENT})."
+
+      - name: Setup Node.js
+        if: steps.skip.outputs.skip != 'true'
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Cache Circom binary
+        if: steps.skip.outputs.skip != 'true'
+        id: circom-cache
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: /usr/local/bin/circom
+          key: circom-linux-amd64-2.2.3
+
+      - name: Install Circom
+        if: steps.skip.outputs.skip != 'true' && steps.circom-cache.outputs.cache-hit != 'true'
+        run: |
+          set -euxo pipefail
+          curl -fsSL -o /tmp/circom \
+            https://github.com/iden3/circom/releases/download/v2.2.3/circom-linux-amd64
+          chmod +x /tmp/circom
+          sudo mv /tmp/circom /usr/local/bin/circom
+          circom --version
+
+      - name: Install npm dependencies
+        if: steps.skip.outputs.skip != 'true'
+        run: npm ci
+
+      - name: Cache compiled test artifacts
+        if: steps.skip.outputs.skip != 'true'
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: build
+          key: test-build-${{ hashFiles('circuits/**', 'test/circuits/**', 'scripts/**', 'package-lock.json') }}
+
+      - name: Full test suite
+        if: steps.skip.outputs.skip != 'true'
         run: npm test
 
   bench:
     name: bench
+    needs: changes
+    if: |
+      github.event_name != 'schedule' &&
+      needs.changes.result == 'success' && (
+        github.event_name == 'workflow_dispatch' ||
+        (github.event_name == 'push' && github.ref == 'refs/heads/main') ||
+        (github.event_name == 'pull_request' && needs.changes.outputs.code == 'true')
+      )
     runs-on: ubuntu-latest
     timeout-minutes: 20
     continue-on-error: true
@@ -55,15 +228,23 @@ jobs:
       NODE_OPTIONS: --max-old-space-size=4096
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
 
       - name: Setup Node.js
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version: 20
           cache: npm
 
+      - name: Cache Circom binary
+        id: circom-cache
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: /usr/local/bin/circom
+          key: circom-linux-amd64-2.2.3
+
       - name: Install Circom
+        if: steps.circom-cache.outputs.cache-hit != 'true'
         run: |
           set -euxo pipefail
           curl -fsSL -o /tmp/circom \
@@ -77,3 +258,34 @@ jobs:
 
       - name: Constraint benchmarks
         run: npm run bench:constraints
+
+  ci-ok:
+    name: ci-ok
+    needs: [changes, test, test-daily]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Required jobs passed
+        run: |
+          set -euo pipefail
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            daily="${{ needs.test-daily.result }}"
+            if [ "$daily" = "failure" ] || [ "$daily" = "cancelled" ]; then
+              echo "test-daily did not succeed (result=$daily)"
+              exit 1
+            fi
+            echo "ci-ok: schedule test-daily=$daily"
+            exit 0
+          fi
+          changes="${{ needs.changes.result }}"
+          test_result="${{ needs.test.result }}"
+          if [ "$changes" = "failure" ] || [ "$changes" = "cancelled" ]; then
+            echo "changes job did not succeed (result=$changes)"
+            exit 1
+          fi
+          if [ "$test_result" = "failure" ] || [ "$test_result" = "cancelled" ]; then
+            echo "test job did not succeed (result=$test_result)"
+            exit 1
+          fi
+          echo "ci-ok: changes=$changes test=$test_result"

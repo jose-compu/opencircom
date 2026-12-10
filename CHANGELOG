@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## 0.12.1
+
+- Faster CI: cached Circom binary and build outputs, docs-only pull requests skip the circuit suite.
+- Affected-test selection on pull requests and `main` pushes (`scripts/select_tests.js`; merge queue uses the same logic against its base); locally via `npm run test:affected` and the optional `.githooks/pre-push` hook (`npm run hooks:install`; `prepare` is a no-op in CI and outside git checkouts).
+- Daily scheduled workflow and **workflow_dispatch** run the full suite on `main`; the schedule runs only when there are new commits since the last successful scheduled full run.
+- New `ci-ok` gate job aggregates all CI jobs into one required check.
+- All GitHub Actions are pinned to commit SHAs (CI and publish workflows); publishing stays npm Trusted Publishing only.
+
 ## 0.12.0
 
 - Arithmetic: `FixedPointDiv(n, scale)` same-scale floor division. Checks `a * 10^scale = b * q + r` with `0 <= r < b` (so `b != 0`) and `StrictNum2Bits(n)` on `a`, `b`, `q`, and `r`. `#54`

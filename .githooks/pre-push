@@ -1,0 +1,5 @@
+#!/bin/sh
+set -e
+cd "$(git rev-parse --show-toplevel)"
+export CI=
+node scripts/run_affected_tests.js --hook --base origin/main

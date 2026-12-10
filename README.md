@@ -2,7 +2,7 @@
 
 ![opencircom logo](logo.png)
 
-![OpenCircom v0.12.0 release banner](assets/banners/v0.12.0.png)
+![OpenCircom v0.12.1 release banner](assets/banners/v0.12.1.png)
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Circom](https://img.shields.io/badge/Circom-ZK%20Circuits-8B5CF6)](https://docs.circom.io/)
@@ -56,7 +56,7 @@ From npm:
 npm install opencircom
 ```
 
-Or add to your `package.json`: `"opencircom": "^0.12.0"`.
+Or add to your `package.json`: `"opencircom": "^0.12.1"`.
 
 ### Hardhat
 
@@ -92,7 +92,7 @@ Use them to jump-start a project without configuring the toolchain from scratch.
 
 ## Documentation
 
-- **Roadmap:** [ROADMAP.md](./ROADMAP.md). Versioned plan through v0.12.0, plus remaining 0.12.x, 0.13.x, and later items, each linked to an issue.
+- **Roadmap:** [ROADMAP.md](./ROADMAP.md). Versioned plan through v0.12.1, plus remaining 0.12.x, 0.13.x, and later items, each linked to an issue.
 - **Documentation site:** [docs/index.html](./docs/index.html) (promo) and [docs/documentation.html](./docs/documentation.html) (full reference with searchable template catalog).
 - **API markdown:** generated from circuit comments (not committed). To build:
 
@@ -161,7 +161,7 @@ Full table: [documentation — constraint benchmarks](./docs/documentation.html#
 
 ## Implemented (roadmap coverage)
 
-Shipped through v0.12.0. The versioned history is in [ROADMAP.md](./ROADMAP.md).
+Shipped through v0.12.1. The versioned history is in [ROADMAP.md](./ROADMAP.md).
 
 - **Arithmetic**: `Sum`, `InnerProduct`, `DivRem`, `ExpByBits`, `FixedPointAdd` / `FixedPointMul` / `FixedPointCompare` ([#10](https://github.com/jose-compu/opencircom/issues/10)), `AssertNotEqual`, `PoEVerify`.
 - **Set membership**: Merkle allowlist, sparse inclusion/exclusion, incremental and update proofs, `AccumulatorMembership`.
@@ -238,7 +238,11 @@ npm test
 
 ## Releases
 
-Pushing a semver tag `vX.Y.Z` or merging a `package.json` version bump to `main` triggers [`.github/workflows/publish.yml`](.github/workflows/publish.yml), which runs the same Circom-backed test suite as CI and publishes `opencircom` to npm with [Trusted Publishing](https://docs.npmjs.com/trusted-publishers) (OIDC, no `NPM_TOKEN`). Publish is skipped when that version is already on npm. Optional **workflow_dispatch** with **ref** (e.g. `v0.8.1`) checks out an older tag while the workflow definition stays on `main`.
+Pushing a semver tag `vX.Y.Z` or merging a `package.json` version bump to `main` triggers [`.github/workflows/publish.yml`](.github/workflows/publish.yml), which runs the same Circom-backed test suite as CI and publishes `opencircom` to npm with [Trusted Publishing](https://docs.npmjs.com/trusted-publishers) (OIDC trusted publishing; no registry token in the workflow). Publish is skipped when that version is already on npm. Optional **workflow_dispatch** with **ref** (e.g. `v0.8.1`) checks out an older tag while the workflow definition stays on `main`.
+
+## CI
+
+GitHub Actions runs on pull requests, the merge queue, pushes to `main`, a daily schedule, and manual **workflow_dispatch**. Pull requests that touch only docs (`docs/`, `*.md`, `assets/banners/`, `ROADMAP.md`, `CHANGELOG`) skip the circuit test job. Other pull requests and pushes to `main` (plus merge-queue runs) use **`scripts/select_tests.js`** on the changed file set—transitive includes from changed `circuits/*.circom`; changes under `scripts/`, `.github/`, `package.json`, or `package-lock.json` force the full suite; on `main` pushes the range is `github.event.before..github.sha` (full suite if `before` is missing or all zeros). The **daily** schedule and **workflow_dispatch** run the full suite on `main`; the schedule skips when there are no new commits since the last successful daily full run. Locally, `npm run test:affected` (and the optional **`.githooks/pre-push`** hook via `npm run hooks:install` or `prepare` outside CI) runs the same selector against `origin/main`. The **`ci-ok`** job aggregates required jobs and should be the required status check in branch protection (the **`test`** job name is unchanged for existing rules).
 
 ## License
 
