@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 0.12.0
+
+- Arithmetic: `FixedPointDiv(n, scale)` same-scale floor division. Checks `a * 10^scale = b * q + r` with `0 <= r < b` (so `b != 0`) and `StrictNum2Bits(n)` on `a`, `b`, `q`, and `r`. `#54`
+- Tests: scales 0, 6, and 18; division by zero, remainder `r >= b`, a bad quotient, and out-of-range operands rejected. Existing fixed-point add, mul, compare, and transfer cases unchanged.
+
 ## 0.11.0
 
 - Arithmetic: `FixedPointAdd(n, scale)`, `FixedPointMul(n, scale)`, and `FixedPointCompare(n, scale)` for same-scale base units. Add rejects an n-bit overflow. Mul checks `a * b = q * 10^scale + r` with `r < 10^scale` (floor). Compare is strict `<` after `StrictNum2Bits(n)`. `#10`

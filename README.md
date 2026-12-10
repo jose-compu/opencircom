@@ -2,11 +2,11 @@
 
 ![opencircom logo](logo.png)
 
-![OpenCircom v0.11.0 release banner](assets/banners/v0.11.0.png)
+![OpenCircom v0.12.0 release banner](assets/banners/v0.12.0.png)
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Circom](https://img.shields.io/badge/Circom-ZK%20Circuits-8B5CF6)](https://docs.circom.io/)
-[![Tests](https://img.shields.io/badge/tests-215%2B%20passing-success)](./test)
+[![Tests](https://img.shields.io/badge/tests-223%2B%20passing-success)](./test)
 [![Node](https://img.shields.io/badge/node-%3E%3D18.18-brightgreen)](https://nodejs.org/)
 [![No circomlib](https://img.shields.io/badge/deps-no%20circomlib-informational)](./circuits)
 
@@ -56,7 +56,7 @@ From npm:
 npm install opencircom
 ```
 
-Or add to your `package.json`: `"opencircom": "^0.11.0"`.
+Or add to your `package.json`: `"opencircom": "^0.12.0"`.
 
 ### Hardhat
 
@@ -92,7 +92,7 @@ Use them to jump-start a project without configuring the toolchain from scratch.
 
 ## Documentation
 
-- **Roadmap:** [ROADMAP.md](./ROADMAP.md). Versioned plan through v0.11.0, plus 0.12.x, 0.13.x, and later items, each linked to an issue.
+- **Roadmap:** [ROADMAP.md](./ROADMAP.md). Versioned plan through v0.12.0, plus remaining 0.12.x, 0.13.x, and later items, each linked to an issue.
 - **Documentation site:** [docs/index.html](./docs/index.html) (promo) and [docs/documentation.html](./docs/documentation.html) (full reference with searchable template catalog).
 - **API markdown:** generated from circuit comments (not committed). To build:
 
@@ -133,7 +133,7 @@ Full table: [documentation — constraint benchmarks](./docs/documentation.html#
 | Bitify    | `Num2Bits(n)`, `Bits2Num(n)`, `SafeBits2Num(n)` | Bit decomposition; `SafeBits2Num` binary-constrains each bit (prefer for untrusted inputs). |
 | Gates     | `AND`, `OR`, `NOT`, `XOR`, `NAND`, `NOR`, `SafeAND`, `SafeOR`, `SafeNOT`, `SafeXOR`, `SafeNAND`, `SafeNOR`, `MultiAND(n)` | Boolean gates; Safe* variants binary-constrain inputs. |
 | Utils     | `Mux1`, `Mux2`, `MultiMux1`, `MultiMux2`, `SafeMux1`, `SafeMux2`, `SafeMultiMux1`, `SafeMultiMux2`, `MuxN` / `SelectByIndex(N, nBits)`, `Switcher` | Multiplexers; Safe* templates constrain selectors to {0,1}. |
-| Arithmetic | `Sum(n)`, `InnerProduct(n)`, `DivRem(n)`, `ExpByBits(n)`, `FixedPointAdd(n, scale)`, `FixedPointMul(n, scale)`, `FixedPointCompare(n, scale)` | Sum, dot product; safe div/rem; field exponentiation; same-scale fixed-point add/mul (floor)/compare. |
+| Arithmetic | `Sum(n)`, `InnerProduct(n)`, `DivRem(n)`, `ExpByBits(n)`, `FixedPointAdd(n, scale)`, `FixedPointMul(n, scale)`, `FixedPointCompare(n, scale)`, `FixedPointDiv(n, scale)` | Sum, dot product; safe div/rem; field exponentiation; same-scale fixed-point add/mul/compare; div (floor). |
 | Utils      | `PadBits(n, target)`, `OneOfN(n)`, `IndexOf(N, nBits)` | Zero-pad bits; 1 if value in array; prove index where arr[i]==value. |
 | Utils      | `Min2(n)`, `Max2(n)` | Minimum / maximum of two n-bit values. |
 | Utils      | `MinN(n, N)`, `MaxN(n, N)` | Minimum / maximum of an array of N n-bit values. |
@@ -161,7 +161,7 @@ Full table: [documentation — constraint benchmarks](./docs/documentation.html#
 
 ## Implemented (roadmap coverage)
 
-Shipped through v0.11.0. The versioned history is in [ROADMAP.md](./ROADMAP.md).
+Shipped through v0.12.0. The versioned history is in [ROADMAP.md](./ROADMAP.md).
 
 - **Arithmetic**: `Sum`, `InnerProduct`, `DivRem`, `ExpByBits`, `FixedPointAdd` / `FixedPointMul` / `FixedPointCompare` ([#10](https://github.com/jose-compu/opencircom/issues/10)), `AssertNotEqual`, `PoEVerify`.
 - **Set membership**: Merkle allowlist, sparse inclusion/exclusion, incremental and update proofs, `AccumulatorMembership`.
@@ -227,7 +227,7 @@ From this repo, `npm run compile:test` compiles every file in `test/circuits/` b
 
 Tests use **real** ZK where applicable: circuits are compiled with Circom, then a small Powers of Tau and zkey are generated, and a Groth16 proof is created and verified with snarkjs (no mocks).
 
-**Coverage** (215+ tests): Poseidon (incl. circomlib compatibility), PoseidonEncrypt, SHA-256, Comparators (incl. AgeThresholdProof), IdentityCommitment, SemaphoreMembership, AccumulatorMembership, Gates (incl. SafeAND/SafeOR/SafeXOR/SafeNOT/SafeNAND/SafeNOR), Bitify (incl. SafeBits2Num), Merkle (inclusion, AllowlistMembership, sparse, incremental, update), MiMC, Mux1/Mux2/SafeMux1/SafeMux2/SafeMultiMux1/SafeMultiMux2, MuxN, Arithmetic (incl. PoEVerify, FixedPoint add/mul/compare), Utils (PadBits, PadBits10Star, PadPKCS7, OneOfN, IndexOf, Min2, Max2, MinN, MaxN, AllEqual, CountMatches, Tally, ConditionalSelect, BalanceProof, VoteInAllowlist, SortedCheck, IsPermutation), String (Utf8Validation, FixedStringMatch, BytesAllInRange), Switcher, VoteCommitAllowlist, Nullifier, Voting, MACI, and one full Groth16 prove/verify.
+**Coverage** (223+ tests): Poseidon (incl. circomlib compatibility), PoseidonEncrypt, SHA-256, Comparators (incl. AgeThresholdProof), IdentityCommitment, SemaphoreMembership, AccumulatorMembership, Gates (incl. SafeAND/SafeOR/SafeXOR/SafeNOT/SafeNAND/SafeNOR), Bitify (incl. SafeBits2Num), Merkle (inclusion, AllowlistMembership, sparse, incremental, update), MiMC, Mux1/Mux2/SafeMux1/SafeMux2/SafeMultiMux1/SafeMultiMux2, MuxN, Arithmetic (incl. PoEVerify, FixedPoint add/mul/compare/div), Utils (PadBits, PadBits10Star, PadPKCS7, OneOfN, IndexOf, Min2, Max2, MinN, MaxN, AllEqual, CountMatches, Tally, ConditionalSelect, BalanceProof, VoteInAllowlist, SortedCheck, IsPermutation), String (Utf8Validation, FixedStringMatch, BytesAllInRange), Switcher, VoteCommitAllowlist, Nullifier, Voting, MACI, and one full Groth16 prove/verify.
 
 ```bash
 npm install
