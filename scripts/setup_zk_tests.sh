@@ -12,8 +12,8 @@ mkdir -p "$BUILD"
 if [ ! -f "$PTAU" ]; then
   echo "Generating Powers of Tau (12)..."
   npx snarkjs powersoftau new bn128 12 "$BUILD/pot12_0000.ptau"
-  npx snarkjs powersoftau contribute "$BUILD/pot12_0000.ptau" "$BUILD/pot12_0001.ptau" --name="First" -e="$(head -c 64 /dev/urandom | xxd -ps -c 64)"
-  npx snarkjs powersoftau beacon "$BUILD/pot12_0001.ptau" "$BUILD/pot12_beacon.ptau" "$(head -c 32 /dev/urandom | xxd -ps -c 32)" 10
+  npx snarkjs powersoftau contribute "$BUILD/pot12_0000.ptau" "$BUILD/pot12_0001.ptau" --name="First" -e="$(openssl rand -hex 64)"
+  npx snarkjs powersoftau beacon "$BUILD/pot12_0001.ptau" "$BUILD/pot12_beacon.ptau" "$(openssl rand -hex 32)" 10
   npx snarkjs powersoftau prepare phase2 "$BUILD/pot12_beacon.ptau" "$PTAU" -v
   echo "ptau ready."
 fi
