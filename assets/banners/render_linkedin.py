@@ -263,7 +263,7 @@ def render_banner(cfg: dict, logo_path: Path, out_path: Path) -> None:
     name_font = load_orbitron(44, weight=800)
     ver_font = load_orbitron(30, weight=700)
     title_font = load_orbitron(36, weight=700)
-    tag_font = load_rajdhani(24, "medium")
+    tag_font = load_rajdhani(33, "bold")
     body_font = load_rajdhani(35, "semibold")
     date_font = load_rajdhani(21, "semibold")
     pkg_font = load_rajdhani(22, "medium")
@@ -278,7 +278,9 @@ def render_banner(cfg: dict, logo_path: Path, out_path: Path) -> None:
     glow_text(img, (name_x, 72), "OpenCircom", name_font, BLUE_BRIGHT, blur_radius=16, glow_alpha=100)
 
     draw = ImageDraw.Draw(img)
-    draw.text((name_x, 128), "A library of Circom 2.x circuit templates", font=tag_font, fill=SILVER)
+    tagline = "Zero-knowledge (ZK) circuit library for Circom"
+    _assert_line_fits(draw, tagline, tag_font, w - 64 - 190 - name_x, "tagline")
+    draw.text((name_x, 124), tagline, font=tag_font, fill=TEXT)
 
     ver = cfg["version"]
     ver_w = draw.textlength(ver, font=ver_font)
